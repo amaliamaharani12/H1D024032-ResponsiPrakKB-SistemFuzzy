@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlucoSense - Penilaian Risiko Diabetes Tipe 2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card: #fffdf8;
+    --ink: #1a1208;
+    --muted: #7a6e5a;
+    --accent: #c84b11;
+    --accent2: #e8a020;
+    --green: #2d7a4f;
+    --border: #e0d8c8;
+    --low: #2d7a4f;
+    --med: #c4870a;
+    --high: #c84b11;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--ink);
+    color: #f5f0e8;
+    padding: 22px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .header-logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem;
+    letter-spacing: -0.3px;
+    line-height: 1;
+  }
+
+  .logo-text span {
+    font-size: 0.73rem;
+    color: #a09880;
+    font-weight: 300;
+    letter-spacing: 0.4px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .badge {
+    background: rgba(200,75,17,0.18);
+    color: #ff8a5c;
+    border: 1px solid rgba(200,75,17,0.28);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── Main Layout ── */
+  .main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 44px 24px 64px;
+    position: relative; z-index: 1;
+  }
+
+  .intro {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .intro h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.1rem;
+    margin-bottom: 10px;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+
+  .intro p {
+    color: var(--muted);
+    font-size: 0.91rem;
+    line-height: 1.65;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* ── Form Card ── */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    box-shadow: 0 2px 20px rgba(26,18,8,0.06);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    width: 26px; height: 26px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+
+  .section-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.3px;
+  }
+
+  .section-sublabel {
+    font-size: 0.73rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  /* ── Inputs ── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .input-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.81rem;
+    font-weight: 500;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .label-hint {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.74rem;
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  input[type=number] {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    -moz-appearance: textfield;
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type=number]:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(200,75,17,0.09);
+  }
+
+  /* ── Radio Buttons ── */
+  .radio-group { display: flex; gap: 10px; }
+
+  .radio-btn {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: var(--bg);
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .radio-btn:hover { border-color: #c0b8a8; color: var(--ink); }
+
+  .radio-btn.active {
+    border-color: var(--accent);
+    background: rgba(200,75,17,0.07);
+    color: var(--accent);
+  }
+
+  /* ── Slider ── */
+  .slider-group { display: flex; flex-direction: column; gap: 8px; }
+
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    box-shadow: 0 1px 5px rgba(200,75,17,0.35);
+  }
+
+  .slider-value {
+    min-width: 34px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent);
+    background: rgba(200,75,17,0.09);
+    border-radius: 6px;
+    padding: 3px 7px;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* ── Calculate Button ── */
+  .btn-calc {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-calc:hover {
+    background: #a83c08;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(200,75,17,0.28);
+  }
+
+  .btn-calc:active { transform: translateY(0); }
+
+  /* ── Result Card ── */
+  .result-card {
+    margin-top: 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: none;
+    box-shadow: 0 2px 20px rgba(26,18,8,0.06);
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    padding: 22px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(to right, #fffdf8, #fdf8f0);
+  }
+
+  .result-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+
+  .risk-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .risk-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .risk-rendah {
+    background: rgba(45,122,79,0.1);
+    color: var(--low);
+    border: 1.5px solid rgba(45,122,79,0.28);
+  }
+  .risk-rendah .risk-dot { background: var(--low); }
+
+  .risk-sedang {
+    background: rgba(196,135,10,0.1);
+    color: var(--med);
+    border: 1.5px solid rgba(196,135,10,0.28);
+  }
+  .risk-sedang .risk-dot { background: var(--med); }
+
+  .risk-tinggi {
+    background: rgba(200,75,17,0.1);
+    color: var(--high);
+    border: 1.5px solid rgba(200,75,17,0.28);
+  }
+  .risk-tinggi .risk-dot { background: var(--high); }
+
+  /* ── Result Body ── */
+  .result-body {
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  canvas#gauge { display: block; }
+
+  .score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .score-label { font-size: 0.74rem; color: var(--muted); text-align: center; }
+
+  .details-wrap { display: flex; flex-direction: column; gap: 14px; }
+
+  .detail-row { display: flex; flex-direction: column; gap: 5px; }
+
+  .detail-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .detail-bar-wrap { display: flex; align-items: center; gap: 10px; }
+
+  .detail-bar-bg {
+    flex: 1; height: 5px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .detail-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+
+  .detail-val {
+    font-size: 0.76rem;
+    font-weight: 700;
+    min-width: 34px;
+    text-align: right;
+  }
+
+  /* ── Fuzzy Section ── */
+  .fuzzy-detail {
+    margin: 0 32px 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-sub-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .membership-bars { display: flex; gap: 10px; }
+
+  .mb-item { flex: 1; text-align: center; }
+
+  .mb-bar-wrap {
+    height: 60px;
+    display: flex; align-items: flex-end;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+
+  .mb-bar {
+    width: 28px;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.8s ease;
+    min-height: 3px;
+  }
+
+  .mb-label { font-size: 0.72rem; font-weight: 600; }
+  .mb-val { font-size: 0.78rem; font-weight: 700; margin-top: 2px; color: var(--muted); }
+
+  /* ── Recommendation ── */
+  .recommendation {
+    margin: 0 32px 28px;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 18px 20px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .recommendation .section-sub-title { margin-bottom: 10px; }
+
+  .recommendation p {
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  /* ── Footer Note ── */
+  .footer-note {
+    text-align: center;
+    font-size: 0.71rem;
+    color: var(--muted);
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    line-height: 1.55;
+    background: #fdf8f0;
+  }
+
+  .footer-note strong { color: var(--ink); font-weight: 600; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .input-grid { grid-template-columns: 1fr; }
+    .result-body { grid-template-columns: 1fr; }
+    .header { padding: 18px 20px; }
+    .badge { display: none; }
+    .form-card { padding: 22px 18px; }
+    .result-body { padding: 20px 18px; }
+    .result-header { padding: 18px; }
+    .recommendation, .fuzzy-detail { margin: 0 18px 20px; }
+    .radio-group { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-icon">
+      <svg width="22" height="16" viewBox="0 0 22 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="0,8 3,8 5,2 7.5,14 10,4 12,11 14,8 22,8"
+          stroke="#f5f0e8" stroke-width="1.8" fill="none"
+          stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>GlucoSense</h1>
+      <span>Sistem Penilaian Risiko Diabetes Tipe 2</span>
+    </div>
+  </div>
+  <div class="badge">Fuzzy Mamdani</div>
+</div>
+
+<div class="main">
+  <div class="intro">
+    <h2>Ukur Risiko Diabetes Anda</h2>
+    <p>Sistem ini menggunakan logika fuzzy Mamdani untuk menilai tingkat risiko diabetes tipe 2 berdasarkan 5 variabel klinis dan gaya hidup.</p>
+  </div>
+
+  <div class="form-card">
+
+    <!-- Bagian 01: Data Klinis -->
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div>
+        <span class="section-label">Data Klinis</span>
+        <span class="section-sublabel">— Masukkan nilai terukur</span>
+      </div>
+    </div>
+
+    <div class="input-grid">
+      <div class="input-group">
+        <label>
+          Kadar Gula Darah Puasa
+          <span class="label-hint">mg/dL</span>
+        </label>
+        <input type="number" id="gula" placeholder="contoh: 110" min="60" max="300">
+      </div>
+      <div class="input-group">
+        <label>
+          Indeks Massa Tubuh (IMT)
+          <span class="label-hint">kg/m²</span>
+        </label>
+        <input type="number" id="imt" placeholder="contoh: 25.5" min="10" max="50" step="0.1">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Bagian 02: Riwayat Keluarga -->
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div>
+        <span class="section-label">Riwayat Keluarga</span>
+        <span class="section-sublabel">— Faktor genetik</span>
+      </div>
+    </div>
+
+    <div class="input-group" style="margin-bottom:24px;">
+      <label>Apakah ada anggota keluarga inti yang menderita diabetes?</label>
+      <div class="radio-group" id="riwayat-group">
+        <div class="radio-btn active" onclick="setRiwayat(0)" id="r0">Tidak ada</div>
+        <div class="radio-btn" onclick="setRiwayat(1)" id="r1">1 orang<br>(ayah/ibu/saudara)</div>
+        <div class="radio-btn" onclick="setRiwayat(2)" id="r2">2 orang<br>atau lebih</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Bagian 03: Gaya Hidup -->
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div>
+        <span class="section-label">Pola Makan &amp; Aktivitas</span>
+        <span class="section-sublabel">— Geser sesuai kondisi Anda</span>
+      </div>
+    </div>
+
+    <div class="input-grid">
+      <div class="input-group full">
+        <label>
+          Kualitas Pola Makan
+          <span class="label-hint">Sangat Buruk → Sangat Baik</span>
+        </label>
+        <div class="slider-group">
+          <div class="slider-row">
+            <input type="range" id="polaMakan" min="0" max="10" value="5"
+              oninput="updateSlider('polaMakan','pmVal')">
+            <div class="slider-value" id="pmVal">5</div>
+          </div>
+          <div class="slider-labels">
+            <span>Sangat Buruk</span><span>Buruk</span><span>Sedang</span>
+            <span>Baik</span><span>Sangat Baik</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group full">
+        <label>
+          Tingkat Aktivitas Fisik
+          <span class="label-hint">Sangat Malas → Sangat Aktif</span>
+        </label>
+        <div class="slider-group">
+          <div class="slider-row">
+            <input type="range" id="aktivitas" min="0" max="10" value="5"
+              oninput="updateSlider('aktivitas','aktVal')">
+            <div class="slider-value" id="aktVal">5</div>
+          </div>
+          <div class="slider-labels">
+            <span>Sangat Malas</span><span>Malas</span><span>Sedang</span>
+            <span>Aktif</span><span>Sangat Aktif</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn-calc" onclick="calculate()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="7" cy="7" r="5" stroke="white" stroke-width="1.6"/>
+        <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      Hitung Risiko Diabetes
+    </button>
+  </div>
+
+  <!-- ── Result Card ── -->
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="result-title">Hasil Analisis Fuzzy</div>
+      <div class="risk-badge" id="riskBadge">
+        <div class="risk-dot" id="riskDot"></div>
+        <span id="riskLabel">—</span>
+      </div>
+    </div>
+
+    <div class="result-body">
+      <div class="gauge-wrap">
+        <canvas id="gauge" width="200" height="110"></canvas>
+        <div class="score-num" id="scoreNum">—</div>
+        <div class="score-label">Skor Risiko (0–100)</div>
+      </div>
+      <div class="details-wrap" id="detailsWrap"></div>
+    </div>
+
+    <div class="fuzzy-detail">
+      <div class="section-sub-title">Derajat Keanggotaan Fuzzy</div>
+      <div class="membership-bars" id="membershipBars"></div>
+    </div>
+
+    <div class="recommendation" id="recoBox">
+      <div class="section-sub-title">Rekomendasi</div>
+      <p id="recoText"></p>
+    </div>
+
+    <div class="footer-note">
+      <strong>Catatan:</strong> Sistem ini bersifat edukatif dan tidak menggantikan diagnosis medis profesional.
+      Konsultasikan hasil ini dengan dokter atau tenaga kesehatan yang berkualifikasi.
+    </div>
+  </div>
+</div>
+
+<script>
+let riwayatVal = 0;
+
+function setRiwayat(v) {
+  riwayatVal = v;
+  [0,1,2].forEach(i => document.getElementById('r'+i).classList.remove('active'));
+  document.getElementById('r'+v).classList.add('active');
+}
+
+function updateSlider(id, valId) {
+  document.getElementById(valId).textContent = document.getElementById(id).value;
+}
+
+// ── Fuzzy Membership Functions ──
+
+function trapMF(x, a, b, c, d) {
+  if (x <= a || x >= d) return 0;
+  if (x >= b && x <= c) return 1;
+  if (x < b) return (x - a) / (b - a);
+  return (d - x) / (d - c);
+}
+
+function triMF(x, a, b, c) {
+  if (x <= a || x >= c) return 0;
+  if (x === b) return 1;
+  if (x < b) return (x - a) / (b - a);
+  return (c - x) / (c - b);
+}
+
+// Gula darah
+function fGulaNormal(g)  { return trapMF(g, 60, 70, 95, 110); }
+function fGulaPra(g)     { return triMF(g, 100, 115, 135); }
+function fGulaTinggi(g)  { return trapMF(g, 120, 135, 300, 300); }
+
+// IMT
+function fIMTNormal(i)   { return trapMF(i, 10, 14, 22, 25); }
+function fIMTOver(i)     { return triMF(i, 23, 27, 32); }
+function fIMTObese(i)    { return trapMF(i, 29, 32, 50, 50); }
+
+// Riwayat keluarga
+function fRiwayatLow(r)  { return r === 0 ? 1 : 0; }
+function fRiwayatMed(r)  { return r === 1 ? 1 : 0; }
+function fRiwayatHigh(r) { return r === 2 ? 1 : 0; }
+
+// Pola makan
+function fPmBaik(p)   { return trapMF(p, 6, 7.5, 10, 10); }
+function fPmSedang(p) { return triMF(p, 3, 5, 8); }
+function fPmBuruk(p)  { return trapMF(p, 0, 0, 3, 5); }
+
+// Aktivitas
+function fAktAktif(a)  { return trapMF(a, 6, 7.5, 10, 10); }
+function fAktSedang(a) { return triMF(a, 3, 5, 8); }
+function fAktRendah(a) { return trapMF(a, 0, 0, 3, 5); }
+
+// Output himpunan
+function oRiskRendah(z) { return trapMF(z, 0, 0, 20, 40); }
+function oRiskSedang(z) { return triMF(z, 30, 50, 70); }
+function oRiskTinggi(z) { return trapMF(z, 60, 80, 100, 100); }
+
+function defuzzify(clips) {
+  let num = 0, den = 0;
+  for (let z = 0; z <= 100; z += 0.5) {
+    let mu = 0;
+    for (const {type, clip} of clips) {
+      let v = 0;
+      if (type === 'rendah') v = Math.min(clip, oRiskRendah(z));
+      if (type === 'sedang') v = Math.min(clip, oRiskSedang(z));
+      if (type === 'tinggi') v = Math.min(clip, oRiskTinggi(z));
+      mu = Math.max(mu, v);
+    }
+    num += z * mu;
+    den += mu;
+  }
+  return den === 0 ? 0 : num / den;
+}
+
+function calculate() {
+  const g   = parseFloat(document.getElementById('gula').value);
+  const imt = parseFloat(document.getElementById('imt').value);
+  const r   = riwayatVal;
+  const pm  = parseFloat(document.getElementById('polaMakan').value);
+  const ak  = parseFloat(document.getElementById('aktivitas').value);
+
+  if (isNaN(g) || isNaN(imt)) {
+    alert('Mohon isi data Kadar Gula Darah dan IMT terlebih dahulu.');
+    return;
+  }
+
+  // Fuzzifikasi
+  const gN = fGulaNormal(g), gP = fGulaPra(g), gT = fGulaTinggi(g);
+  const iN = fIMTNormal(imt), iO = fIMTOver(imt), iOb = fIMTObese(imt);
+  const rL = fRiwayatLow(r), rM = fRiwayatMed(r), rH = fRiwayatHigh(r);
+  const pmB = fPmBaik(pm), pmS = fPmSedang(pm), pmBr = fPmBuruk(pm);
+  const akA = fAktAktif(ak), akS = fAktSedang(ak), akR = fAktRendah(ak);
+
+  // Rules (Mamdani)
+  const clips = [
+    { type: 'rendah', clip: Math.min(gN, iN) },
+    { type: 'rendah', clip: Math.min(gN, akA) },
+    { type: 'rendah', clip: Math.min(gN, pmB) },
+    { type: 'sedang', clip: Math.min(gP, iO) },
+    { type: 'sedang', clip: Math.min(gP, rM) },
+    { type: 'sedang', clip: Math.min(gP, pmS) },
+    { type: 'tinggi', clip: gT },
+    { type: 'tinggi', clip: Math.min(iOb, rH) },
+    { type: 'tinggi', clip: Math.min(iOb, akR) },
+    { type: 'tinggi', clip: Math.min(rH, pmBr) },
+    { type: 'tinggi', clip: Math.min(rH, akR) },
+    { type: 'sedang', clip: Math.min(akR, pmBr, iO) },
+    { type: 'tinggi', clip: Math.min(akR, pmBr, iOb) },
+    { type: 'rendah', clip: Math.min(iN, akA, pmB, rL) },
+    { type: 'tinggi', clip: Math.min(iO, akR, pmBr) },
+  ];
+
+  const score = defuzzify(clips);
+  const pctScore = Math.min(100, Math.max(0, score));
+
+  let levelText, colorClass, reco;
+  if (pctScore < 35) {
+    levelText = 'Risiko Rendah'; colorClass = 'risk-rendah';
+    reco = 'Risiko Anda tergolong rendah. Pertahankan gaya hidup sehat dengan pola makan bergizi, olahraga rutin minimal 150 menit per minggu, dan lakukan cek gula darah tahunan. Jaga berat badan ideal.';
+  } else if (pctScore < 65) {
+    levelText = 'Risiko Sedang'; colorClass = 'risk-sedang';
+    reco = 'Anda berada dalam zona risiko sedang. Perhatikan asupan karbohidrat dan gula, tingkatkan aktivitas fisik, kurangi konsumsi makanan olahan. Disarankan cek gula darah setiap 6 bulan dan konsultasi dengan dokter.';
+  } else {
+    levelText = 'Risiko Tinggi'; colorClass = 'risk-tinggi';
+    reco = 'Risiko Anda tergolong tinggi. Segera konsultasikan dengan dokter untuk pemeriksaan lanjutan (HbA1c, tes toleransi glukosa). Ubah pola makan secara signifikan, tingkatkan aktivitas fisik, dan pantau gula darah secara rutin.';
+  }
+
+  const card = document.getElementById('resultCard');
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const badge = document.getElementById('riskBadge');
+  badge.className = 'risk-badge ' + colorClass;
+  document.getElementById('riskLabel').textContent = levelText;
+  document.getElementById('scoreNum').textContent = pctScore.toFixed(1);
+
+  drawGauge(pctScore);
+
+  // Detail bars
+  const vars = [
+    { label: 'Gula Darah', val: Math.round((g - 60)/(300-60)*100), color: g > 125 ? '#c84b11' : g > 100 ? '#c4870a' : '#2d7a4f' },
+    { label: 'IMT', val: Math.round((imt - 10)/(50-10)*100), color: imt >= 30 ? '#c84b11' : imt >= 25 ? '#c4870a' : '#2d7a4f' },
+    { label: 'Riwayat Keluarga', val: r * 50, color: r === 2 ? '#c84b11' : r === 1 ? '#c4870a' : '#2d7a4f' },
+    { label: 'Pola Makan (risiko)', val: (10 - pm) * 10, color: pm < 4 ? '#c84b11' : pm < 7 ? '#c4870a' : '#2d7a4f' },
+    { label: 'Aktivitas (inaktif)', val: (10 - ak) * 10, color: ak < 4 ? '#c84b11' : ak < 7 ? '#c4870a' : '#2d7a4f' },
+  ];
+
+  document.getElementById('detailsWrap').innerHTML = vars.map(v => `
+    <div class="detail-row">
+      <div class="detail-label">${v.label}</div>
+      <div class="detail-bar-wrap">
+        <div class="detail-bar-bg">
+          <div class="detail-bar-fill" style="width:${v.val}%;background:${v.color}"></div>
+        </div>
+        <div class="detail-val" style="color:${v.color}">${v.val}%</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Membership bars
+  const mbAgg = [
+    { label: 'Rendah', val: Math.max(...clips.filter(c=>c.type==='rendah').map(c=>c.clip), 0), color: '#2d7a4f' },
+    { label: 'Sedang', val: Math.max(...clips.filter(c=>c.type==='sedang').map(c=>c.clip), 0), color: '#c4870a' },
+    { label: 'Tinggi', val: Math.max(...clips.filter(c=>c.type==='tinggi').map(c=>c.clip), 0), color: '#c84b11' },
+  ];
+
+  document.getElementById('membershipBars').innerHTML = mbAgg.map(m => `
+    <div class="mb-item">
+      <div class="mb-bar-wrap">
+        <div class="mb-bar" style="height:${Math.round(m.val*56)}px;background:${m.color};"></div>
+      </div>
+      <div class="mb-label" style="color:${m.color}">${m.label}</div>
+      <div class="mb-val">${(m.val*100).toFixed(0)}%</div>
+    </div>
+  `).join('');
+
+  document.getElementById('recoText').textContent = reco;
+}
+
+function drawGauge(pct) {
+  const canvas = document.getElementById('gauge');
+  const ctx = canvas.getContext('2d');
+  const cx = 100, cy = 100, r = 78;
+  ctx.clearRect(0, 0, 200, 120);
+
+  // Track
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, 2*Math.PI);
+  ctx.lineWidth = 13;
+  ctx.strokeStyle = '#e0d8c8';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Fill
+  const angle = Math.PI + (pct / 100) * Math.PI;
+  const color = pct < 35 ? '#2d7a4f' : pct < 65 ? '#c4870a' : '#c84b11';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, Math.PI, angle);
+  ctx.lineWidth = 13;
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Ticks
+  for (let i = 0; i <= 10; i++) {
+    const a = Math.PI + (i/10) * Math.PI;
+    const inner = i % 5 === 0 ? r - 9 : r - 5;
+    const outer = r + 3;
+    ctx.beginPath();
+    ctx.moveTo(cx + inner * Math.cos(a), cy + inner * Math.sin(a));
+    ctx.lineTo(cx + outer * Math.cos(a), cy + outer * Math.sin(a));
+    ctx.lineWidth = i % 5 === 0 ? 2 : 1;
+    ctx.strokeStyle = '#c8c0b0';
+    ctx.stroke();
+  }
+}
+</script>
+</body>
+</html>
